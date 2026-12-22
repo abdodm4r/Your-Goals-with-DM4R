@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0e1224">
+<title>Your Goals with DM4R</title>
+<meta name="claude:search" content="Your Goals with DM4R: لوحة أهداف عربية. تضيف أهدافك بالكتابة أو بالصوت، وترسم بإصبعك أسهمًا متحركة تشير إليها، وتعلم على المنجز. تصميم داكن بشخصية كرتونية بنظارة. Arabic goal mind map with hand-drawn animated arrows.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1224;--card:#1a2040;--ink:#f3f4ff;--mute:#9aa3c7;--sun:#ffc947;--sea:#3ee6d0;--rose:#ff6b9a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Cairo,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--card);border-radius:14px;padding:8px 14px;min-height:42px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;touch-action:none}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;direction:ltr}
+svg{position:absolute;overflow:visible;left:0;top:0;pointer-events:none}
+.link,.head,.hit{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
+.hit{stroke:transparent;stroke-width:26;pointer-events:stroke}
+.link{stroke-dasharray:1;animation:grow .7s ease-out both}
+@keyframes grow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.head{stroke-width:5;animation:appear .25s .6s both,point 1s .85s ease-in-out 3}
+@keyframes appear{from{opacity:0}}
+@keyframes point{50%{translate:var(--dx) var(--dy)}}
+.arrow.sel .link,.arrow.sel .head{stroke-width:8}
+#ghost{fill:none;stroke:var(--sun);stroke-width:3;stroke-dasharray:6 8;stroke-linecap:round}
+.node{position:absolute;translate:-50% -50%;width:max-content;max-width:200px;text-align:center;padding:10px 16px;border-radius:18px;background:var(--card);border:2px solid var(--c);box-shadow:0 8px 24px #0006,0 0 18px color-mix(in srgb,var(--c) 30%,transparent);user-select:none;animation:pop .45s cubic-bezier(.2,1.6,.4,1);transition:scale .2s;overflow-wrap:anywhere}
+@keyframes pop{from{scale:0;opacity:0}}
+.node.root{border-radius:50%;width:120px;height:120px;display:grid;place-items:center;font-weight:800;font-size:18px;background:linear-gradient(145deg,#2a3166,#161b38)}
+.node.hub{border-radius:999px;font-weight:800;background:var(--c);color:#10142a}
+.node.sel{scale:1.1;outline:3px solid var(--ink);outline-offset:3px}
+.node.done{opacity:.6;text-decoration:line-through}
+.node.done::after{content:"✓";position:absolute;top:-12px;left:-10px;width:26px;height:26px;border-radius:50%;background:var(--sea);color:#10142a;font-weight:800}
+.spark{position:absolute;width:9px;height:9px;border-radius:3px;pointer-events:none;animation:boom .8s ease-out forwards}
+@keyframes boom{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+</style>
+<div id="bg" aria-hidden="true">
+<img src="dm4r.png" alt="">
+<b>DM4R</b><i>دمشر</i></div>
+<style>
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(90% 55% at 100% 0,#3ee6d026,transparent),radial-gradient(90% 55% at 0 100%,#ffc94726,transparent)}
+#bg b{position:absolute;top:36%;width:100%;text-align:center;font:800 27vw/1 Cairo,system-ui,sans-serif;color:#ffffff0a;direction:ltr}
+#bg i{position:absolute;top:calc(36% + 27vw);width:100%;text-align:center;font:800 13vw/1.4 Cairo,system-ui,sans-serif;color:#ffc94718}
+#bg img{position:absolute;left:4px;bottom:270px;width:96px;opacity:.14}
+</style>
+<div id="splash"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2b3573"/><stop offset="1" stop-color="#0e1224"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="26"><path d="M256 262V70M214 112l42-46 42 46" stroke="#ffc947"/><path d="M256 228q-8-48-96-56" stroke="#3ee6d0"/><path d="M256 180q8-48 96-56" stroke="#ff6b9a"/></g><circle cx="152" cy="171" r="26" fill="#3ee6d0"/><circle cx="360" cy="123" r="26" fill="#ff6b9a"/><g stroke="#fff" stroke-width="16"><rect x="160" y="262" width="78" height="60" rx="22"/><rect x="274" y="262" width="78" height="60" rx="22"/><path d="M238 280q18-18 36 0M160 280l-28-10M352 280l28-10"/></g><g stroke="#fff" stroke-width="22"><path d="M94 364v76h18c52 0 52-76 0-76z"/><path d="M173 440v-76l34 46 34-46v76"/><path d="M341 440v-76h20c34 0 34 40 0 40h-20M366 404l28 36"/><path d="M308 440v-76l-44 52h58" stroke="#ffc947"/></g></g></svg><b dir="ltr">Your Goals with <span>DM4R</span></b></div>
+<style>
+#splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:#0e1224;font-size:22px;animation:bye .4s 1.5s forwards}
+#splash svg{position:static;width:150px;height:150px;animation:pop .8s cubic-bezier(.2,1.6,.4,1)}#splash b span{color:var(--sun)}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+</style>
+<div id="stage"><div id="world"><svg id="links" width="1" height="1"><path id="ghost"/></svg><div id="nodes"></div></div></div>
+<style>
+header{position:fixed;z-index:3;top:0;inset-inline:0;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 22px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+header b{display:block;font-size:19px;font-weight:800}header b span{color:var(--sun)}
+header small{display:block;color:var(--mute);font-size:12px}
+header button{pointer-events:auto}
+</style>
+<header><button id="gear" aria-label="Language / اللغة">🌐</button><div><b dir="ltr">Your Goals with <span>DM4R</span></b><small id="count">دمشر · تجربة مختلفة</small><div id="meter"><i></i></div></div></header>
+<style>
+#meter{margin-top:6px;width:170px;height:7px;border-radius:9px;background:#ffffff1f;overflow:hidden}#meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sea),var(--sun));transition:width .6s}
+.node{transition:left .7s,top .7s,scale .2s;background:linear-gradient(160deg,#232b55,#171c39)}
+.node small{display:block;font-size:11px;color:var(--sun);text-decoration:none}
+.node.hub small{color:#10142a}
+.links-in{animation:appear .4s .5s both}
+#float{position:fixed;left:10px;top:150px;display:flex;flex-direction:column;gap:8px}
+#float button{width:44px;min-height:44px;padding:0;background:#1a2040ee;border:1px solid #ffffff24;font-size:19px}
+#float button.on{background:var(--sun);color:#10142a}
+body.wide header,body.wide footer .opt{display:none}
+#list{position:fixed;inset:auto 0 0 0;max-width:620px;margin:auto;max-height:75%;overflow:auto;background:#151a35;border-radius:24px 24px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000a;z-index:5;animation:up .3s}
+#list[hidden]{display:none}@keyframes up{from{translate:0 100%}}
+.item{display:flex;gap:8px;margin-top:8px}.item button:last-child{flex:1;text-align:right}
+</style>
+<nav id="tabs"><button id="tabMap" class="on">🗺️ الخريطة</button><button id="tabTree">🌳 الشجرة</button></nav>
+<main id="page" hidden></main>
+<style>
+#tabs{position:fixed;z-index:4;top:calc(86px + env(safe-area-inset-top));left:50%;translate:-50% 0;display:flex;gap:4px;padding:4px;background:#161b38;border:1px solid #ffffff1a;border-radius:99px;white-space:nowrap}
+#tabs button{border-radius:99px;background:none;min-height:36px;padding:4px 18px;color:var(--mute)}#tabs button.on{background:var(--sun);color:#10142a;font-weight:800}
+body.wide #tabs{display:none}
+#page{position:fixed;inset:0;z-index:2;overflow-y:auto;padding:150px 12px 40px;background:linear-gradient(#0e1224,#131a38 60%,#10232c)}
+#page[hidden]{display:none}
+.tree{position:relative;max-width:560px;margin:auto;display:flex;flex-direction:column-reverse;gap:14px;direction:ltr}
+.tree::before{content:"";position:absolute;top:30px;bottom:20px;left:calc(50% - 5px);width:10px;border-radius:9px;background:linear-gradient(var(--rose),var(--sun),var(--sea));transform-origin:bottom;animation:trunk 1s ease-out}
+@keyframes trunk{from{scale:1 0}}
+.cap{align-self:center;z-index:1;padding:8px 22px;border-radius:99px;background:var(--c);color:#10142a;font-weight:800;animation:pop .5s both;animation-delay:var(--d)}
+.branch{position:relative;width:50%;padding-inline:4px;display:flex;animation:pop .5s both;animation-delay:var(--d)}
+.branch.r{align-self:flex-end;padding-left:28px}.branch.l{align-self:flex-start;padding-right:28px}
+.branch::before{content:"";position:absolute;top:calc(50% - 2px);width:34px;height:4px;background:var(--c)}
+.branch.r::before{left:-2px}.branch.l::before{right:-2px}
+.leaf{width:100%;text-align:start;background:#1c2348;border:1px solid var(--c);border-inline-start-width:6px;border-radius:16px;padding:10px 12px;box-shadow:0 8px 20px #0005;overflow-wrap:anywhere}
+.leaf small{display:block;color:var(--mute);font-size:11px}
+.leaf.done{opacity:.55;text-decoration:line-through}
+</style>
+<div id="float"><button id="expand" aria-label="توسيع" title="توسيع">⛶</button><button id="zin" aria-label="تكبير">＋</button><button id="zout" aria-label="تصغير">－</button><button id="open" aria-label="قائمتي" title="قائمتي">📋</button></div>
+<div id="list" hidden></div>
+<style>
+footer{position:fixed;bottom:0;inset-inline:0;max-width:620px;margin:auto;padding:12px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;background:#151a35f2;border:1px solid #ffffff14;border-bottom:0;border-radius:26px 26px 0 0;box-shadow:0 -12px 32px #0006}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#actions[hidden]{display:none}#actions{gap:5px}#actions button{padding:6px 10px}
+.chip{border:2px solid var(--c);flex:1}.chip.on{background:var(--c);color:#10142a;font-weight:800}
+#bar{display:flex;gap:6px;background:#161b38ee;border:1px solid #ffffff1f;border-radius:20px;padding:6px}
+#txt{flex:1;min-width:0;background:none;border:0;outline:0;padding:0 10px}
+#add{background:var(--sun);color:#10142a;font-weight:800}
+#arrow.on{background:var(--sun);color:#10142a;font-weight:800}
+#dl{background:var(--card);border-radius:14px;padding:8px;display:flex;gap:4px}#due{background:none;border:0;color-scheme:dark;width:112px}
+#mic.live{background:var(--rose);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #ff6b9a33}}
+#hint{text-align:center;color:var(--mute);font-size:12px;min-height:18px}
+</style>
+<div id="intro" hidden><div>
+<img src="dm4r.png" alt=""><div class="langs" dir="ltr"><button data-l="ar">العربية</button><button data-l="en">English</button><button data-l="fr">Français</button><button data-l="es">Español</button><button data-l="zh">中文</button><button data-l="hi">हिन्दी</button><button data-l="pt">Português</button><button data-l="ru">Русский</button><button data-l="de">Deutsch</button><button data-l="tr">Türkçe</button><button data-l="ja">日本語</button></div>
+<p data-i="i1"></p><p data-i="i2"></p><p data-i="i3"></p><button id="go"></button></div></div>
+<style>
+header #gear{pointer-events:auto;background:#1a2040;width:44px;padding:0}
+body.picking footer .opt,body.picking footer #tools{display:none}
+#intro{position:fixed;inset:0;z-index:10;display:grid;align-content:safe center;justify-items:center;padding:16px;background:#0a0d1cee;overflow:auto}#intro[hidden]{display:none}
+#intro>div{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;text-align:center}
+#intro img{height:90px;align-self:center}.langs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.langs button{padding:6px 4px}.langs button.on{background:var(--sea);color:#10142a;font-weight:800}
+#intro p{background:var(--card);border-radius:14px;padding:12px}#go{background:var(--sun);color:#10142a;font-weight:800;min-height:52px}
+</style>
+<footer>
+<div id="hint" aria-live="polite">دوس «➜ سهم» واسحب صباعك من مكان لمكان</div>
+<div class="row" id="tools"><button id="arrow" aria-pressed="false">➜ سهم</button><button id="lock" aria-pressed="true">🔒 ثابتة</button><button id="fit">⤢ ظبّط</button></div>
+<div class="row" id="actions" hidden><label id="dl">📅 <input type="date" id="due" aria-label="ميعاد الهدف"></label><button id="done">✓ خلصت</button><button id="edit">✎ عدّل</button><button id="del">🗑 امسح</button></div>
+<button id="undo" hidden>↩ رجّع اللي اتمسح</button>
+<div class="row opt"><button class="chip on" data-t="near" style="--c:var(--sea)">هدف قريب</button><button class="chip" data-t="far" style="--c:var(--rose)">هدف بعيد</button></div>
+<form id="bar"><button type="button" id="mic" aria-label="اتكلم">🎤</button><input id="txt" placeholder="اكتب هدفك…" autocomplete="off" maxlength="120"><button id="add">ضيف</button></form>
+</footer>
+<script type="module">
+const $=id=>document.getElementById(id), W=$('world'), S=$('stage');
+const T={"ar": {"tag": "دمشر · تجربة مختلفة", "map": "🗺️ الخريطة", "treeTab": "🌳 الشجرة", "arrow": "➜ سهم", "locked": "🔒 مقفولة", "unlocked": "🔓 حرّك", "fit": "⤢ وسّط", "done": "✓ خلصت", "edit": "✎ عدّل", "del": "🗑 امسح", "undo": "↩ رجّع اللي اتمسح", "near": "هدف قريب", "far": "هدف بعيد", "add": "ضيف", "save": "حفظ", "ph": "اكتب هدفك…", "start": "اكتب أول هدف تحت 👇", "root": "أهدافي 🎯", "nearHub": "قريب", "farHub": "بعيد", "cloud": "محفوظ على الجهاز بس دلوقتي", "left": "⏳ باقي {n} يوم", "today": "🔥 النهارده", "late": "⚠️ فات ميعاده", "count": "خلصت {k} من {n}", "newNear": "هدف جديد قريب", "newFar": "هدف جديد بعيد", "bravo": "عاش! 👏 قربت خطوة", "wideOn": "اسحب وكبّر براحتك", "wideOff": "رجعت للوضع العادي", "after": "↳ بعد: {x}", "capNear": "📍 قريب", "capFar": "🔭 بعيد", "dream": "🎯 حلمك", "grow": "ضيف أهدافك، والشجرة هتكبر 🌱", "close": "✕ قفل", "empty": "لسه مفيش أهداف", "pick1": "دوس على البداية، وبعدين على الهدف (أو اسحب)", "pick2": "تمام، دلوقتي دوس على الهدف التاني", "isLocked": "البطاقات مقفولة", "isFree": "اسحب البطاقات والشاشة", "kbd": "دوس على المايك اللي في الكيبورد واتكلم", "hear": "سامعك… دوس المايك تاني لما تخلص", "check": "راجع الكلام ودوس «ضيف»", "i1": "✍️ اكتب هدفك أو قوله بصوتك", "i2": "➜ وصّل أهدافك بأسهم متحركة", "i3": "🌳 شوفها شجرة من القريب للبعيد", "go": "يلا نبدأ 🚀"}, "en": {"tag": "DM4R · A different experience", "map": "🗺️ Map", "treeTab": "🌳 Tree", "arrow": "➜ Arrow", "locked": "🔒 Locked", "unlocked": "🔓 Move", "fit": "⤢ Center", "done": "✓ Done", "edit": "✎ Edit", "del": "🗑 Delete", "undo": "↩ Undo delete", "near": "Short term", "far": "Long term", "add": "Add", "save": "Save", "ph": "Write your goal…", "start": "Write your first goal below 👇", "root": "My goals 🎯", "nearHub": "Soon", "farHub": "Later", "cloud": "Saved on this device only for now", "left": "⏳ {n} days left", "today": "🔥 Today", "late": "⚠️ Overdue", "count": "{k} of {n} done", "newNear": "New short-term goal", "newFar": "New long-term goal", "bravo": "Great! 👏 One step closer", "wideOn": "Drag and zoom freely", "wideOff": "Back to normal view", "after": "↳ after: {x}", "capNear": "📍 Soon", "capFar": "🔭 Later", "dream": "🎯 Your dream", "grow": "Add goals and your tree will grow 🌱", "close": "✕ Close", "empty": "No goals yet", "pick1": "Tap the start, then the goal (or drag)", "pick2": "Now tap the second goal", "isLocked": "Cards are locked", "isFree": "Drag cards and screen", "kbd": "Use the mic on your keyboard", "hear": "Listening… tap the mic to stop", "check": "Check the text, then Add", "i1": "✍️ Type or speak your goal", "i2": "➜ Link goals with animated arrows", "i3": "🌳 See them grow into a tree", "go": "Let’s start 🚀"}, "fr": {"tag": "DM4R · Une expérience différente", "map": "🗺️ Carte", "treeTab": "🌳 Arbre", "arrow": "➜ Flèche", "locked": "🔒 Verrouillé", "unlocked": "🔓 Déplacer", "fit": "⤢ Centrer", "done": "✓ Fait", "edit": "✎ Modifier", "del": "🗑 Supprimer", "undo": "↩ Annuler", "near": "Court terme", "far": "Long terme", "add": "Ajouter", "save": "OK", "ph": "Écris ton objectif…", "start": "Écris ton premier objectif 👇", "root": "Mes objectifs 🎯", "nearHub": "Bientôt", "farHub": "Plus tard", "cloud": "Enregistré sur cet appareil", "left": "⏳ encore {n} j", "today": "🔥 Aujourd'hui", "late": "⚠️ En retard", "count": "{k} sur {n} faits", "newNear": "Nouvel objectif proche", "newFar": "Nouvel objectif lointain", "bravo": "Bravo ! 👏 Un pas de plus", "wideOn": "Glisse et zoome librement", "wideOff": "Vue normale", "after": "↳ après : {x}", "capNear": "📍 Bientôt", "capFar": "🔭 Plus tard", "dream": "🎯 Ton rêve", "grow": "Ajoute des objectifs, l’arbre poussera 🌱", "close": "✕ Fermer", "empty": "Aucun objectif", "pick1": "Touche le départ puis l’objectif (ou glisse)", "pick2": "Touche maintenant le second", "isLocked": "Cartes verrouillées", "isFree": "Déplace les cartes", "kbd": "Utilise le micro du clavier", "hear": "J’écoute… retouche le micro", "check": "Vérifie puis ajoute", "i1": "✍️ Écris ou dicte ton objectif", "i2": "➜ Relie avec des flèches animées", "i3": "🌳 Vois-les devenir un arbre", "go": "C’est parti 🚀"}, "es": {"tag": "DM4R · Una experiencia diferente", "map": "🗺️ Mapa", "treeTab": "🌳 Árbol", "arrow": "➜ Flecha", "locked": "🔒 Bloqueado", "unlocked": "🔓 Mover", "fit": "⤢ Centrar", "done": "✓ Hecho", "edit": "✎ Editar", "del": "🗑 Borrar", "undo": "↩ Deshacer", "near": "Corto plazo", "far": "Largo plazo", "add": "Añadir", "save": "Guardar", "ph": "Escribe tu meta…", "start": "Escribe tu primera meta abajo 👇", "root": "Mis metas 🎯", "nearHub": "Pronto", "farHub": "Después", "cloud": "Guardado solo en este dispositivo", "left": "⏳ quedan {n} días", "today": "🔥 Hoy", "late": "⚠️ Atrasada", "count": "{k} de {n} hechas", "newNear": "Nueva meta a corto plazo", "newFar": "Nueva meta a largo plazo", "bravo": "¡Genial! Un paso más cerca", "wideOn": "Arrastra y amplía libremente", "wideOff": "Vista normal", "after": "↳ después de: {x}", "capNear": "📍 Pronto", "capFar": "🔭 Después", "dream": "🎯 Tu sueño", "grow": "Añade metas y tu árbol crecerá 🌱", "close": "✕ Cerrar", "empty": "Aún no hay metas", "pick1": "Toca el inicio y luego la meta (o arrastra)", "pick2": "Ahora toca la segunda meta", "isLocked": "Tarjetas bloqueadas", "isFree": "Mueve tarjetas y pantalla", "kbd": "Usa el micrófono del teclado", "hear": "Escuchando… toca el micro para parar", "check": "Revisa el texto y añade", "i1": "✍️ Escribe o dicta tu meta", "i2": "➜ Une metas con flechas animadas", "i3": "🌳 Míralas crecer como un árbol", "go": "Empezar 🚀"}, "zh": {"tag": "DM4R · 不一样的体验", "map": "🗺️ 导图", "treeTab": "🌳 目标树", "arrow": "➜ 箭头", "locked": "🔒 已锁定", "unlocked": "🔓 移动", "fit": "⤢ 居中", "done": "✓ 完成", "edit": "✎ 编辑", "del": "🗑 删除", "undo": "↩ 撤销删除", "near": "短期目标", "far": "长期目标", "add": "添加", "save": "保存", "ph": "写下你的目标…", "start": "在下方写下第一个目标 👇", "root": "我的目标 🎯", "nearHub": "近期", "farHub": "远期", "cloud": "目前仅保存在本设备", "left": "⏳ 还剩 {n} 天", "today": "🔥 今天", "late": "⚠️ 已逾期", "count": "已完成 {k}/{n}", "newNear": "新的短期目标", "newFar": "新的长期目标", "bravo": "太棒了！又近了一步", "wideOn": "自由拖动和缩放", "wideOff": "已回到普通视图", "after": "↳ 在“{x}”之后", "capNear": "📍 近期", "capFar": "🔭 远期", "dream": "🎯 你的梦想", "grow": "添加目标，让树长大 🌱", "close": "✕ 关闭", "empty": "还没有目标", "pick1": "先点起点，再点目标（或拖动）", "pick2": "现在点第二个目标", "isLocked": "卡片已锁定", "isFree": "可拖动卡片和屏幕", "kbd": "请使用键盘上的麦克风", "hear": "正在听…再点麦克风停止", "check": "检查文字后点添加", "i1": "✍️ 输入或说出你的目标", "i2": "➜ 用动态箭头连接目标", "i3": "🌳 看它们长成一棵树", "go": "开始吧 🚀"}, "hi": {"tag": "DM4R · एक अलग अनुभव", "map": "🗺️ मानचित्र", "treeTab": "🌳 पेड़", "arrow": "➜ तीर", "locked": "🔒 लॉक", "unlocked": "🔓 हिलाएँ", "fit": "⤢ बीच में", "done": "✓ पूरा", "edit": "✎ बदलें", "del": "🗑 हटाएँ", "undo": "↩ वापस लाएँ", "near": "निकट लक्ष्य", "far": "दूर का लक्ष्य", "add": "जोड़ें", "save": "सहेजें", "ph": "अपना लक्ष्य लिखें…", "start": "नीचे पहला लक्ष्य लिखें 👇", "root": "मेरे लक्ष्य 🎯", "nearHub": "जल्द", "farHub": "बाद में", "cloud": "अभी सिर्फ़ इस डिवाइस पर सहेजा गया", "left": "⏳ {n} दिन बाकी", "today": "🔥 आज", "late": "⚠️ समय निकल गया", "count": "{n} में से {k} पूरे", "newNear": "नया निकट लक्ष्य", "newFar": "नया दूर का लक्ष्य", "bravo": "शाबाश! एक कदम और करीब", "wideOn": "आराम से खिसकाएँ और ज़ूम करें", "wideOff": "सामान्य दृश्य", "after": "↳ इसके बाद: {x}", "capNear": "📍 जल्द", "capFar": "🔭 बाद में", "dream": "🎯 आपका सपना", "grow": "लक्ष्य जोड़ें, पेड़ बढ़ेगा 🌱", "close": "✕ बंद करें", "empty": "अभी कोई लक्ष्य नहीं", "pick1": "पहले शुरुआत, फिर लक्ष्य छुएँ (या खींचें)", "pick2": "अब दूसरा लक्ष्य छुएँ", "isLocked": "कार्ड लॉक हैं", "isFree": "कार्ड और स्क्रीन खिसकाएँ", "kbd": "कीबोर्ड का माइक इस्तेमाल करें", "hear": "सुन रहा हूँ… रोकने के लिए माइक छुएँ", "check": "लिखा हुआ जाँचें, फिर जोड़ें", "i1": "✍️ लक्ष्य लिखें या बोलें", "i2": "➜ चलते तीरों से लक्ष्य जोड़ें", "i3": "🌳 उन्हें पेड़ बनते देखें", "go": "शुरू करें 🚀"}, "pt": {"tag": "DM4R · Uma experiência diferente", "map": "🗺️ Mapa", "treeTab": "🌳 Árvore", "arrow": "➜ Seta", "locked": "🔒 Bloqueado", "unlocked": "🔓 Mover", "fit": "⤢ Centralizar", "done": "✓ Feito", "edit": "✎ Editar", "del": "🗑 Apagar", "undo": "↩ Desfazer", "near": "Curto prazo", "far": "Longo prazo", "add": "Adicionar", "save": "Salvar", "ph": "Escreva sua meta…", "start": "Escreva sua primeira meta abaixo 👇", "root": "Minhas metas 🎯", "nearHub": "Em breve", "farHub": "Depois", "cloud": "Salvo só neste aparelho", "left": "⏳ faltam {n} dias", "today": "🔥 Hoje", "late": "⚠️ Atrasada", "count": "{k} de {n} feitas", "newNear": "Nova meta de curto prazo", "newFar": "Nova meta de longo prazo", "bravo": "Ótimo! Um passo mais perto", "wideOn": "Arraste e amplie à vontade", "wideOff": "Visão normal", "after": "↳ depois de: {x}", "capNear": "📍 Em breve", "capFar": "🔭 Depois", "dream": "🎯 Seu sonho", "grow": "Adicione metas e a árvore crescerá 🌱", "close": "✕ Fechar", "empty": "Nenhuma meta ainda", "pick1": "Toque no início e depois na meta (ou arraste)", "pick2": "Agora toque na segunda meta", "isLocked": "Cartões bloqueados", "isFree": "Mova cartões e tela", "kbd": "Use o microfone do teclado", "hear": "Ouvindo… toque no microfone para parar", "check": "Confira o texto e adicione", "i1": "✍️ Escreva ou fale sua meta", "i2": "➜ Ligue metas com setas animadas", "i3": "🌳 Veja-as virar uma árvore", "go": "Começar 🚀"}, "ru": {"tag": "DM4R · Другой опыт", "map": "🗺️ Карта", "treeTab": "🌳 Дерево", "arrow": "➜ Стрелка", "locked": "🔒 Закреплено", "unlocked": "🔓 Двигать", "fit": "⤢ По центру", "done": "✓ Готово", "edit": "✎ Изменить", "del": "🗑 Удалить", "undo": "↩ Вернуть", "near": "Ближняя цель", "far": "Дальняя цель", "add": "Добавить", "save": "Сохранить", "ph": "Напишите цель…", "start": "Напишите первую цель ниже 👇", "root": "Мои цели 🎯", "nearHub": "Скоро", "farHub": "Позже", "cloud": "Пока сохранено только на этом устройстве", "left": "⏳ осталось дней: {n}", "today": "🔥 Сегодня", "late": "⚠️ Просрочено", "count": "выполнено {k} из {n}", "newNear": "Новая ближняя цель", "newFar": "Новая дальняя цель", "bravo": "Отлично! Ещё на шаг ближе", "wideOn": "Двигайте и масштабируйте", "wideOff": "Обычный вид", "after": "↳ после: {x}", "capNear": "📍 Скоро", "capFar": "🔭 Позже", "dream": "🎯 Ваша мечта", "grow": "Добавьте цели, и дерево вырастет 🌱", "close": "✕ Закрыть", "empty": "Пока нет целей", "pick1": "Нажмите начало, затем цель (или проведите)", "pick2": "Теперь нажмите вторую цель", "isLocked": "Карточки закреплены", "isFree": "Двигайте карточки и экран", "kbd": "Используйте микрофон клавиатуры", "hear": "Слушаю… нажмите микрофон, чтобы остановить", "check": "Проверьте текст и добавьте", "i1": "✍️ Напишите или продиктуйте цель", "i2": "➜ Соединяйте цели стрелками", "i3": "🌳 Смотрите, как растёт дерево", "go": "Начать 🚀"}, "de": {"tag": "DM4R · Ein anderes Erlebnis", "map": "🗺️ Karte", "treeTab": "🌳 Baum", "arrow": "➜ Pfeil", "locked": "🔒 Gesperrt", "unlocked": "🔓 Bewegen", "fit": "⤢ Zentrieren", "done": "✓ Fertig", "edit": "✎ Ändern", "del": "🗑 Löschen", "undo": "↩ Rückgängig", "near": "Kurzfristig", "far": "Langfristig", "add": "Hinzufügen", "save": "Speichern", "ph": "Schreib dein Ziel…", "start": "Schreib unten dein erstes Ziel 👇", "root": "Meine Ziele 🎯", "nearHub": "Bald", "farHub": "Später", "cloud": "Vorerst nur auf diesem Gerät gespeichert", "left": "⏳ noch {n} Tage", "today": "🔥 Heute", "late": "⚠️ Überfällig", "count": "{k} von {n} erledigt", "newNear": "Neues kurzfristiges Ziel", "newFar": "Neues langfristiges Ziel", "bravo": "Super! Einen Schritt näher", "wideOn": "Frei ziehen und zoomen", "wideOff": "Normale Ansicht", "after": "↳ nach: {x}", "capNear": "📍 Bald", "capFar": "🔭 Später", "dream": "🎯 Dein Traum", "grow": "Füge Ziele hinzu, dann wächst der Baum 🌱", "close": "✕ Schließen", "empty": "Noch keine Ziele", "pick1": "Tippe Start, dann Ziel (oder ziehe)", "pick2": "Jetzt das zweite Ziel antippen", "isLocked": "Karten gesperrt", "isFree": "Karten und Ansicht ziehen", "kbd": "Nutze das Mikrofon der Tastatur", "hear": "Ich höre… Mikrofon zum Stoppen antippen", "check": "Text prüfen, dann hinzufügen", "i1": "✍️ Ziel tippen oder sprechen", "i2": "➜ Verbinde Ziele mit animierten Pfeilen", "i3": "🌳 Sieh sie als Baum wachsen", "go": "Los geht’s 🚀"}, "tr": {"tag": "DM4R · Farklı bir deneyim", "map": "🗺️ Harita", "treeTab": "🌳 Ağaç", "arrow": "➜ Ok", "locked": "🔒 Kilitli", "unlocked": "🔓 Taşı", "fit": "⤢ Ortala", "done": "✓ Bitti", "edit": "✎ Düzenle", "del": "🗑 Sil", "undo": "↩ Geri al", "near": "Kısa vadeli", "far": "Uzun vadeli", "add": "Ekle", "save": "Kaydet", "ph": "Hedefini yaz…", "start": "İlk hedefini aşağıya yaz 👇", "root": "Hedeflerim 🎯", "nearHub": "Yakında", "farHub": "Sonra", "cloud": "Şimdilik yalnızca bu cihazda kayıtlı", "left": "⏳ {n} gün kaldı", "today": "🔥 Bugün", "late": "⚠️ Gecikti", "count": "{n} hedeften {k} tamam", "newNear": "Yeni kısa vadeli hedef", "newFar": "Yeni uzun vadeli hedef", "bravo": "Harika! Bir adım daha yakın", "wideOn": "Serbestçe kaydır ve yakınlaştır", "wideOff": "Normal görünüm", "after": "↳ şundan sonra: {x}", "capNear": "📍 Yakında", "capFar": "🔭 Sonra", "dream": "🎯 Hayalin", "grow": "Hedef ekle, ağacın büyüsün 🌱", "close": "✕ Kapat", "empty": "Henüz hedef yok", "pick1": "Önce başlangıca, sonra hedefe dokun (ya da sürükle)", "pick2": "Şimdi ikinci hedefe dokun", "isLocked": "Kartlar kilitli", "isFree": "Kartları ve ekranı sürükle", "kbd": "Klavyedeki mikrofonu kullan", "hear": "Dinliyorum… durdurmak için mikrofona dokun", "check": "Metni kontrol et, sonra ekle", "i1": "✍️ Hedefini yaz ya da söyle", "i2": "➜ Hedefleri hareketli oklarla bağla", "i3": "🌳 Ağaca dönüşmelerini izle", "go": "Başlayalım 🚀"}, "ja": {"tag": "DM4R · ひと味違う体験", "map": "🗺️ マップ", "treeTab": "🌳 ツリー", "arrow": "➜ 矢印", "locked": "🔒 固定中", "unlocked": "🔓 移動", "fit": "⤢ 中央へ", "done": "✓ 完了", "edit": "✎ 編集", "del": "🗑 削除", "undo": "↩ 元に戻す", "near": "短期目標", "far": "長期目標", "add": "追加", "save": "保存", "ph": "目標を入力…", "start": "下に最初の目標を書こう 👇", "root": "私の目標 🎯", "nearHub": "近いうち", "farHub": "将来", "cloud": "今はこの端末にのみ保存", "left": "⏳ あと{n}日", "today": "🔥 今日", "late": "⚠️ 期限切れ", "count": "{n}件中{k}件完了", "newNear": "新しい短期目標", "newFar": "新しい長期目標", "bravo": "すごい！一歩近づいた", "wideOn": "自由に移動・拡大できます", "wideOff": "通常表示に戻りました", "after": "↳ 次の後：{x}", "capNear": "📍 近いうち", "capFar": "🔭 将来", "dream": "🎯 あなたの夢", "grow": "目標を追加すると木が育ちます 🌱", "close": "✕ 閉じる", "empty": "まだ目標はありません", "pick1": "始点、次に目標をタップ（またはドラッグ）", "pick2": "2つ目の目標をタップ", "isLocked": "カードは固定中", "isFree": "カードと画面を動かせます", "kbd": "キーボードのマイクを使ってください", "hear": "聞いています…マイクをタップで停止", "check": "内容を確認して追加", "i1": "✍️ 目標を入力か音声で", "i2": "➜ 動く矢印で目標をつなぐ", "i3": "🌳 木に育つのを見よう", "go": "はじめる 🚀"}};
+let lang='ar';try{lang=localStorage.getItem('dm4r-lang')||((navigator.language||'ar').slice(0,2))}catch{}
+if(!T[lang])lang='ar';
+const tr=(k,o={})=>T[lang][k].replace(/\{(\w)\}/g,(_,x)=>o[x]);
+const FIXED={root:{p:null,t:'',x:0,y:0,c:'var(--sun)'},near:{p:'root',t:'',x:-95,y:120,c:'var(--sea)'},far:{p:'root',t:'',x:95,y:-130,c:'var(--rose)'}};
+const KEY='dm4r-map';
+let items={},pending={};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){items=s.items||{};pending=s.pending||{}}}catch{}
+const cache=()=>{try{localStorage.setItem(KEY,JSON.stringify({items,pending}))}catch{}};
+let drawing=false,locked=true,sel=null,type='near',editing=null,trash=null,col=null,synced=false,view={x:0,y:0,k:1};
+const all=()=>{const o={...items};for(const k in FIXED)o[k]={...FIXED[k],...items[k]};return o};
+
+const hint=m=>$('hint').textContent=m;
+
+const writing={};
+async function push(id){
+  if(!col||!synced||writing[id])return;
+  writing[id]=1;
+  try{while(id in pending){const v=pending[id];v?await col.doc(id).set(v):await col.doc(id).delete();if(pending[id]===v){delete pending[id];cache()}}}
+  catch{hint(tr('cloud'))}
+  writing[id]=0;
+}
+function save(id){pending[id]=items[id]?{...items[id]}:null;cache();push(id)}
+
+const els={},arrows={},NS='http://www.w3.org/2000/svg';
+const nodes=()=>Object.fromEntries(Object.entries(all()).filter(([,n])=>n.kind!=='arrow'));
+function edge(n,tx,ty){
+  const e=els[n.id],w=(e?.offsetWidth||100)/2+8,h=(e?.offsetHeight||44)/2+8,dx=tx-n.x,dy=ty-n.y;
+  const f=Math.min(1,w/(Math.abs(dx)||1),h/(Math.abs(dy)||1));
+  return{x:n.x+dx*f,y:n.y+dy*f};
+}
+function geo(v,N){
+  const A=N[v.a]&&{...N[v.a],id:v.a},B=N[v.b]&&{...N[v.b],id:v.b};
+  let p={x:A?A.x:v.x1,y:A?A.y:v.y1},q={x:B?B.x:v.x2,y:B?B.y:v.y2};
+  const p0=p,q0=q;
+  if(A)p=edge(A,q0.x,q0.y);if(B)q=edge(B,p0.x,p0.y);
+  const dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy)||1;
+  const cx=(p.x+q.x)/2-dy*.18,cy=(p.y+q.y)/2+dx*.18;
+  const t=Math.atan2(q.y-cy,q.x-cx),h=a=>`${q.x-16*Math.cos(t+a)} ${q.y-16*Math.sin(t+a)}`;
+  return{line:`M${p.x} ${p.y} Q${cx} ${cy} ${q.x} ${q.y}`,head:`M${h(.5)} L${q.x} ${q.y} L${h(-.5)}`,dx:Math.cos(t)*9+'px',dy:Math.sin(t)*9+'px'};
+}
+function draw(){
+  const a=all(),N=nodes();
+  for(const id in els)if(!N[id]){els[id].remove();delete els[id]}
+  for(const id in arrows)if(a[id]?.kind!=='arrow'){arrows[id].remove();delete arrows[id]}
+  for(const id in N){
+    const n=N[id];let e=els[id];
+    if(!e){e=els[id]=document.createElement('div');e.dataset.id=id;$('nodes').append(e)}
+    const cls='node'+(id==='root'?' root':FIXED[id]?' hub':'')+(sel===id?' sel':'')+(n.done?' done':'');
+    if(e.className!==cls)e.className=cls;
+    e.textContent=n.t;e.dir='auto';
+    if(n.due&&!n.done){const d=Math.round((new Date(n.due)-new Date(new Date().toLocaleDateString('en-CA')))/864e5),m=document.createElement('small');m.textContent=d>0?tr('left',{n:d}):d===0?tr('today'):tr('late');e.append(m)}
+    e.style.left=n.x+'px';e.style.top=n.y+'px';e.style.setProperty('--c',n.c);
+  }
+  for(const id in a){
+    const v=a[id];if(v.kind!=='arrow')continue;
+    let g=arrows[id];
+    if(!g){
+      g=arrows[id]=document.createElementNS(NS,'g');g.dataset.id=id;
+      for(const c of['hit','link','head']){const p=document.createElementNS(NS,'path');p.setAttribute('class',c);if(c==='link')p.setAttribute('pathLength','1');g.append(p)}
+      $('links').append(g);
+    }
+    g.setAttribute('class','arrow'+(sel===id?' sel':''));
+    const o=geo(v,N),[hit,line,head]=g.children;
+    hit.setAttribute('d',o.line);line.setAttribute('d',o.line);head.setAttribute('d',o.head);
+    line.style.stroke=head.style.stroke=v.c;head.style.setProperty('--dx',o.dx);head.style.setProperty('--dy',o.dy);
+  }
+  const g=Object.entries(items).filter(([id,n])=>!FIXED[id]&&n.kind!=='arrow'),k=g.filter(([,n])=>n.done).length;
+  $('count').textContent=g.length?tr('count',{k,n:g.length}):tr('tag');
+  $('meter').firstChild.style.width=(g.length?k/g.length*100:0)+'%';
+  $('due').value=a[sel]?.due||'';$('dl').hidden=a[sel]?.kind==='arrow';
+  if(!$('list').hidden)list();
+  document.body.classList.toggle('picking',!!sel&&!FIXED[sel]&&!!a[sel]&&!drawing);
+  $('actions').hidden=!sel||!!FIXED[sel]||!a[sel];
+  $('edit').hidden=$('done').hidden=a[sel]?.kind==='arrow';
+}
+const apply=()=>W.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;
+function fit(){
+  const v=Object.values(nodes()),xs=v.map(n=>n.x),ys=v.map(n=>n.y);
+  const x0=Math.min(...xs)-110,x1=Math.max(...xs)+110,y0=Math.min(...ys)-70,y1=Math.max(...ys)+70;
+  const top=140,left=document.body.classList.contains('wide')?0:60,h=Math.max(150,document.querySelector('footer').getBoundingClientRect().top-top),w=innerWidth-left;
+  view.k=Math.max(.7,Math.min(1.1,w/(x1-x0),h/(y1-y0)));
+  view.x=left+w/2-(x0+x1)/2*view.k;view.y=top+h/2-(y0+y1)/2*view.k;apply();
+}
+function spot(pid){
+  const a=nodes(),p=a[pid],base=pid==='near'?Math.PI/2:pid==='far'?-Math.PI/2:Math.atan2(p.y,p.x);
+  for(let r=130;r<900;r+=75)for(const d of[0,.7,-.7,1.3,-1.3]){
+    const x=p.x+Math.cos(base+d)*r*1.2,y=p.y+Math.sin(base+d)*r;
+    if(!Object.values(a).some(n=>Math.abs(n.x-x)<170&&Math.abs(n.y-y)<80))return{x,y};
+  }
+  return{x:p.x+Math.random()*300-150,y:p.y+200};
+}
+function addGoal(text){
+  if(editing&&items[editing]){items[editing].t=text;save(editing);editing=null;$('add').textContent=tr('add');draw();return}
+  const pid=type;
+  const id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  items[id]={p:pid,t:text,...spot(pid),c:all()[pid].c,done:false};
+  save(id);draw();
+  const n=items[id],sx=n.x*view.k+view.x,sy=n.y*view.k+view.y;
+  if(sx<60||sx>innerWidth-60||sy<90||sy>innerHeight-260)fit();
+}
+$('bar').onsubmit=e=>{e.preventDefault();const t=$('txt').value.trim();if(!t)return;addGoal(t);$('txt').value=''};
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{type=b.dataset.t;sel=null;editing=null;$('add').textContent=tr('add');document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));hint(tr(type==='near'?'newNear':'newFar'));draw()});
+$('done').onclick=()=>{
+  const n=items[sel];if(!n||FIXED[sel])return;n.done=!n.done;save(sel);draw();
+  if(n.done)hint(tr('bravo'));
+  if(n.done)for(let i=0;i<22;i++){const s=document.createElement('i');s.className='spark';const a=i/22*6.28,r=60+Math.random()*70;s.style.cssText=`left:${n.x}px;top:${n.y}px;background:${['#ffc947','#3ee6d0','#ff6b9a'][i%3]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;W.append(s);setTimeout(()=>s.remove(),850)}
+};
+$('edit').onclick=()=>{if(!items[sel])return;editing=sel;$('txt').value=items[sel].t;$('add').textContent=tr('save');$('txt').focus()};
+$('del').onclick=()=>{
+  const gone=[sel,...Object.keys(items).filter(id=>items[id].a===sel||items[id].b===sel)];
+  trash={};gone.forEach(id=>{trash[id]=items[id];delete items[id];save(id)});
+  sel=null;editing=null;$('add').textContent=tr('add');draw();
+  $('undo').hidden=false;setTimeout(()=>$('undo').hidden=true,7000);
+};
+$('undo').onclick=()=>{for(const id in trash){items[id]=trash[id];save(id)}$('undo').hidden=true;draw()};
+$('fit').onclick=fit;
+let wideMode=false;
+$('expand').onclick=()=>{
+  wideMode=!wideMode;document.body.classList.toggle('wide',wideMode);$('expand').classList.toggle('on',wideMode);
+  try{(wideMode?document.documentElement.requestFullscreen?.():document.fullscreenElement&&document.exitFullscreen())?.catch(()=>{})}catch{}
+  hint(tr(wideMode?'wideOn':'wideOff'));if(!wideMode)fit();
+};
+$('zin').onclick=()=>zoom(1.25,innerWidth/2,innerHeight/2);
+$('zout').onclick=()=>zoom(.8,innerWidth/2,innerHeight/2);
+$('due').onchange=()=>{if(!sel||all()[sel].kind==='arrow')return;items[sel]={...items[sel],due:$('due').value};save(sel);draw()};
+function showTree(){
+  const P=$('page'),g=Object.fromEntries(Object.entries(items).filter(([id,n])=>!FIXED[id]&&n.kind!=='arrow'));
+  const kids={},child=new Set();
+  for(const v of Object.values(items))if(v.kind==='arrow'&&g[v.a]&&g[v.b]){(kids[v.a]??=[]).push(v.b);child.add(v.b)}
+  const due=(x,y)=>(g[x].due||'9').localeCompare(g[y].due||'9'),seen=new Set(),t=document.createElement('div');t.className='tree';
+  let i=0;
+  const add=(cls,text,c)=>{const e=document.createElement('div');e.className=cls;e.style.setProperty('--c',c);e.style.setProperty('--d',Math.min(i*.09,2)+'s');e.textContent=text;t.append(e);return e};
+  const leaf=(id,c,parent)=>{
+    if(seen.has(id))return;seen.add(id);const n=g[id];
+    const row=add('branch '+(i%2?'l':'r'),'',c),card=document.createElement('button');i++;
+    card.dir='auto';card.className='leaf'+(n.done?' done':'');card.textContent=(n.done?'✅ ':'')+n.t;
+    for(const m of[parent&&tr('after',{x:parent}),n.due&&'📅 '+n.due])if(m){const x=document.createElement('small');x.textContent=m;card.append(x)}
+    card.onclick=()=>{items[id]={...items[id],done:!items[id].done};save(id);draw();showTree()};
+    row.append(card);(kids[id]||[]).sort(due).forEach(k=>leaf(k,c,n.t));
+  };
+  const ids=Object.keys(g),far=id=>g[id].p==='far';
+  for(const[isFar,name,c]of[[false,tr('capNear'),'var(--sea)'],[true,tr('capFar'),'var(--rose)']]){
+    add('cap',name,c);
+    const mine=ids.filter(id=>far(id)===isFar).sort(due);
+    mine.filter(id=>!child.has(id)).forEach(id=>leaf(id,c));
+    mine.forEach(id=>leaf(id,c));
+  }
+  add('cap',tr(ids.length?'dream':'grow'),'var(--sun)');
+  const y=P.scrollTop,fresh=P.hidden;P.replaceChildren(t);P.hidden=false;P.scrollTop=fresh?P.scrollHeight:y;
+}
+const tab=tr=>{$('tabTree').classList.toggle('on',tr);$('tabMap').classList.toggle('on',!tr);$('list').hidden=true;tr?showTree():$('page').hidden=true};
+$('tabTree').onclick=()=>tab(true);$('tabMap').onclick=()=>tab(false);
+function list(){
+  const b=$('list'),head=document.createElement('button');head.textContent=tr('close');head.onclick=()=>b.hidden=true;b.replaceChildren(head);
+  const g=Object.entries(items).filter(([id,n])=>!FIXED[id]&&n.kind!=='arrow').sort(([,x],[,y])=>!!x.done-!!y.done||(x.due||'9').localeCompare(y.due||'9'));
+  for(const[id,n]of g){
+    const row=document.createElement('div');row.className='item';
+    const c=document.createElement('button');c.textContent=n.done?'✅':'⬜';c.onclick=()=>{items[id].done=!items[id].done;save(id);draw()};
+    const t=document.createElement('button');t.textContent=(n.p==='far'?'🔭 ':'📍 ')+n.t+(n.due?' · '+n.due:'');
+    t.onclick=()=>{b.hidden=true;sel=id;view.x=innerWidth/2-n.x*view.k;view.y=innerHeight*.4-n.y*view.k;apply();draw()};
+    row.append(c,t);b.append(row);
+  }
+  if(!g.length){const p=document.createElement('p');p.textContent=tr('empty');b.append(p)}
+}
+$('open').onclick=()=>{$('list').hidden=false;list()};
+
+let first=null;
+const setArrow=v=>{drawing=v;first=null;$('arrow').classList.toggle('on',v);$('arrow').setAttribute('aria-pressed',v);if(v){sel=null;draw()}hint(v?tr('pick1'):'')};
+function link(a,p,b,q){const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);items[id]={kind:'arrow',a,x1:p.x,y1:p.y,b,x2:q.x,y2:q.y,c:['#ffc947','#3ee6d0','#ff6b9a'][Object.keys(items).length%3]};save(id);sel=null;setArrow(false);draw()}
+$('arrow').onclick=()=>setArrow(!drawing);
+$('lock').onclick=()=>{locked=!locked;$('lock').textContent=tr(locked?'locked':'unlocked');$('lock').setAttribute('aria-pressed',locked);hint(tr(locked?'isLocked':'isFree'))};
+const world=(x,y)=>({x:(x-view.x)/view.k,y:(y-view.y)/view.k});
+const under=(x,y)=>document.elementsFromPoint(x,y).find(e=>e.classList.contains('node'))?.dataset.id||null;
+const ptr=new Map();let drag=null,moved=0,pinch=0,from=null;
+const stop=()=>{from=null;$('ghost').removeAttribute('d')};
+S.onpointerdown=e=>{
+  S.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size>1){drag=null;pinch=0;moved=99;stop();return}
+  moved=0;drag=e.target.closest('[data-id]')?.dataset.id||null;
+  if(drawing)from={id:under(e.clientX,e.clientY),...world(e.clientX,e.clientY)};
+};
+S.onpointermove=e=>{
+  const o=ptr.get(e.pointerId);if(!o)return;
+  const dx=e.clientX-o.x,dy=e.clientY-o.y;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size===2){if(locked&&!wideMode)return;const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)zoom(d/pinch,(a.x+b.x)/2,(a.y+b.y)/2);pinch=d;return}
+  moved+=Math.abs(dx)+Math.abs(dy);
+  if(from){const q=world(e.clientX,e.clientY);$('ghost').setAttribute('d',`M${from.x} ${from.y} L${q.x} ${q.y}`);return}
+  if(drawing||(locked&&!wideMode))return;
+  if(!locked&&drag&&all()[drag].kind!=='arrow'){const n=all()[drag];items[drag]={...items[drag],x:n.x+dx/view.k,y:n.y+dy/view.k};els[drag].style.transition='none';draw()}else{view.x+=dx;view.y+=dy;apply()}
+};
+S.onpointerup=e=>{
+  ptr.delete(e.pointerId);if(ptr.size)return;
+  if(drawing){
+    const q=world(e.clientX,e.clientY),to=under(e.clientX,e.clientY);
+    if(from&&moved>25){if(!from.id||from.id!==to){stop();link(from.id,from,to,q)}else stop()}
+    else if(to){if(first&&first!==to){const p=all()[first],n=all()[to],f=first;link(f,p,to,n)}else{first=to;sel=to;draw();hint(tr('pick2'))}}
+    stop();drag=null;return;
+  }
+  if(moved<8){sel=drag;editing=null;$('add').textContent=tr('add');draw()}
+  else if(!locked&&!drawing&&drag&&all()[drag].kind!=='arrow'){els[drag].style.transition='';save(drag)}
+  drag=null;
+};
+S.onpointercancel=e=>{ptr.delete(e.pointerId);stop();drag=null};
+function zoom(f,cx,cy){const k=Math.max(.3,Math.min(2.5,view.k*f));f=k/view.k;view.x=cx-(cx-view.x)*f;view.y=cy-(cy-view.y)*f;view.k=k;apply()}
+S.addEventListener('wheel',e=>{e.preventDefault();if(locked&&!wideMode)return;zoom(e.deltaY<0?1.1:.9,e.clientX,e.clientY)},{passive:false});
+let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide){wide=innerWidth;fit()}});
+document.fonts?.ready.then(()=>draw());
+
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({t:$('txt').value}));
+const boot=d=>{if(d?.t)$('txt').value=d.t};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+function setLang(l){
+  lang=l;try{localStorage.setItem('dm4r-lang',l)}catch{}
+  const h=document.documentElement;h.lang=l;h.dir=l==='ar'?'rtl':'ltr';
+  for(const k in FIXED)FIXED[k].t=tr({root:'root',near:'nearHub',far:'farHub'}[k]);
+  for(const[id,k]of[['tabMap','map'],['tabTree','treeTab'],['arrow','arrow'],['fit','fit'],['done','done'],['edit','edit'],['del','del'],['undo','undo'],['add',editing?'save':'add'],['go','go']])$(id).textContent=tr(k);
+  $('lock').textContent=tr(locked?'locked':'unlocked');$('txt').placeholder=tr('ph');$('hint').textContent=tr('start');
+  document.querySelectorAll('.chip').forEach(c=>c.textContent=tr(c.dataset.t));
+  document.querySelectorAll('[data-i]').forEach(c=>c.textContent=tr(c.dataset.i));
+  document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  draw();if(!$('page').hidden)showTree();
+}
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+$('gear').onclick=()=>$('intro').hidden=false;
+let seenIntro=false;try{seenIntro=!!localStorage.getItem('dm4r-intro')}catch{}
+$('go').onclick=()=>{$('intro').hidden=true;try{localStorage.setItem('dm4r-intro','1')}catch{}};
+$('intro').hidden=seenIntro;
+setTimeout(()=>$('splash').remove(),1900);$('splash').onclick=()=>$('splash').remove();
+setLang(lang);fit();
+
+const noMic=()=>{$('txt').focus();hint(tr('kbd'))};
+let mic=null,on=false,base='';
+$('mic').onclick=()=>{
+  if(!mic)return noMic();
+  if(on){mic.stop();return}
+  base=$('txt').value.trim();
+  mic.start().catch(noMic);
+};
+const join=t=>(base+' '+t).trim();
+(async()=>{
+  const d=await window.claude?.use?.('dictation');if(!d)return;
+  mic=d;
+  d.onPartial(({text})=>$('txt').value=join(text));
+  d.onFinal(({text})=>{base=join(text);$('txt').value=base});
+  d.onState(({state})=>{on=state==='listening';$('mic').classList.toggle('live',on);hint(tr(on?'hear':'check'))});
+})();
+(async()=>{
+  const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+  const uid=await user?.id();if(!db||!uid)return;
+  col=db.collection('data/users/'+uid);
+  let first=true;
+  col.onSnapshot(q=>{
+    if(q.metadata.fromCache&&!synced)return;
+    const next={};q.docs.forEach(s=>next[s.id]={...s.data()});
+    if(first){for(const id in items)if(!next[id]&&!(id in pending))pending[id]={...items[id]}}
+    for(const id in pending)pending[id]?next[id]={...pending[id]}:delete next[id];
+    items=next;synced=true;cache();
+    if(sel&&!all()[sel])sel=null;
+    if(!drag)draw();
+    if(first){first=false;fit();Object.keys(pending).forEach(push)}
+  },()=>hint(tr('cloud')));
+})();
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
